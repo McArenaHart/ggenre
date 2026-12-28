@@ -4,7 +4,7 @@
 {% block title %}{{ profile_user.username }}'s Profile{% endblock %}
 
 {% block extra_css %}
-<link href="{% static 'css/pages/users-profile.css' %}?v=20260625profile1" rel="stylesheet" />
+<link href="{% static 'css/pages/users-profile.css' %}?v=20261228contactactions1" rel="stylesheet" />
 {% endblock extra_css %}
 
 {% block content %}
@@ -49,10 +49,16 @@
                 {% if request.user != profile_user %}
                     <div class="profile-follow-form mb-2">
                         {% if can_direct_chat %}
-                            <a class="btn btn-primary btn-sm" href="{% url 'chatapp:direct' profile_user.id %}"><i class="fas fa-inbox"></i> Ggenre Inbox</a>
+                            <a class="btn btn-primary btn-sm" href="{% url 'chatapp:direct' profile_user.id %}"><i class="fas fa-comment-dots" aria-hidden="true"></i> Chat on Ggenre</a>
+                        {% elif profile_user.phone_discoverable %}
+                            <a class="btn btn-outline-primary btn-sm" href="{% url 'chatapp:index' %}" title="Check your contacts to open a Ggenre conversation"><i class="fas fa-address-book" aria-hidden="true"></i> Check contacts to chat</a>
+                        {% else %}
+                            <span class="btn btn-outline-primary btn-sm profile-contact-action--unavailable" aria-disabled="true" title="This profile has not enabled contact based inbox chat"><i class="fas fa-comment-dots" aria-hidden="true"></i> Ggenre chat unavailable</span>
                         {% endif %}
                         {% if profile_user.whatsapp_contact_enabled and profile_user.phone_number %}
-                            <a class="btn btn-success btn-sm" href="https://wa.me/{{ profile_user.phone_number|slice:'1:' }}" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp"></i> Chat on WhatsApp</a>
+                            <a class="btn btn-success btn-sm" href="https://wa.me/{{ profile_user.phone_number|slice:'1:' }}" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp" aria-hidden="true"></i> Chat on WhatsApp</a>
+                        {% else %}
+                            <span class="btn btn-outline-success btn-sm profile-contact-action--unavailable" aria-disabled="true" title="WhatsApp is not enabled on this profile"><i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp not enabled</span>
                         {% endif %}
                     </div>
                     <div class="profile-follow-form">
@@ -68,6 +74,18 @@
                                 </button>
                             {% endif %}
                         </form>
+                    </div>
+                {% else %}
+                    <div class="profile-contact-preview" aria-label="Contact options shown to visitors">
+                        <strong class="profile-contact-preview__title">Contact options for visitors</strong>
+                        <div class="profile-contact-preview__item">
+                            <span><i class="fas fa-comment-dots" aria-hidden="true"></i> Chat on Ggenre</span>
+                            <small>{% if profile_user.phone_discoverable %}Available after a contact match{% else %}Turn on contact discovery below{% endif %}</small>
+                        </div>
+                        <div class="profile-contact-preview__item">
+                            <span><i class="fab fa-whatsapp" aria-hidden="true"></i> Chat on WhatsApp</span>
+                            <small>{% if profile_user.whatsapp_contact_enabled and profile_user.phone_number %}Enabled for visitors{% else %}Add your phone number and enable WhatsApp below{% endif %}</small>
+                        </div>
                     </div>
                 {% endif %}
             </div>

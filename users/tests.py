@@ -457,6 +457,17 @@ class UsersAppTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, reverse("chatapp:direct", args=[self.fan_user.id]))
+        self.assertContains(response, "Ggenre chat unavailable")
+        self.assertContains(response, "WhatsApp not enabled")
+
+    def test_own_profile_previews_contact_actions_and_settings(self):
+        self.client.force_login(self.artist_user)
+        response = self.client.get(self.profile_url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Contact options for visitors")
+        self.assertContains(response, "Chat on Ggenre")
+        self.assertContains(response, "Chat on WhatsApp")
 
     def test_profile_hides_peer_message_shortcut_until_rating_unlock(self):
         self.client.force_login(self.artist_user)
@@ -468,6 +479,9 @@ class UsersAppTests(TestCase):
         self.assertNotContains(response, "profile-match-rating")
 
     def test_profile_shows_peer_message_shortcut_for_rating_unlocked_users(self):
+        self.fan_user.phone_number = "+263771111111"
+        self.fan_user.whatsapp_contact_enabled = True
+        self.fan_user.save(update_fields=["phone_number", "whatsapp_contact_enabled"])
         record_match_rating(self.artist_user, self.fan_user, 8)
 
         self.client.force_login(self.artist_user)
@@ -475,6 +489,8 @@ class UsersAppTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, reverse("chatapp:direct", args=[self.fan_user.id]))
+        self.assertContains(response, 'href="https://wa.me/263771111111"')
+        self.assertContains(response, "fab fa-whatsapp")
         self.assertNotContains(response, "profile-match-rating")
 
     def test_artist_list_uses_directory_cards_and_stable_avatars(self):

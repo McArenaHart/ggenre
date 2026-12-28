@@ -990,7 +990,7 @@ def _profile_context(profile_user, viewer, form):
             }
         )
 
-    if profile_user != viewer:
+    if profile_user != viewer and not viewer.is_admin() and not profile_user.is_admin():
         try:
             from chatapp.models import MatchRating
             from chatapp.services import get_match_score, users_can_peer_chat
@@ -1000,10 +1000,7 @@ def _profile_context(profile_user, viewer, form):
                 and not viewer.is_suspended_by_admin
                 and profile_user.is_active
                 and not profile_user.is_suspended_by_admin
-                and (
-                    viewer.is_admin() != profile_user.is_admin()
-                    or users_can_peer_chat(viewer, profile_user)
-                )
+                and users_can_peer_chat(viewer, profile_user)
             )
             context.update(
                 {
