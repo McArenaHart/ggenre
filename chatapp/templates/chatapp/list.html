@@ -4,7 +4,7 @@
 {% block title %}Messages{% endblock %}
 
 {% block extra_css %}
-<link href="{% static 'css/pages/chatapp.css' %}?v=20260625ticks1" rel="stylesheet" />
+<link href="{% static 'css/pages/chatapp.css' %}?v=20261224contactfinder1" rel="stylesheet" />
 {% endblock %}
 
 {% block content %}
@@ -12,7 +12,7 @@
   <header class="chat-header">
     <div>
       <h1>Messages</h1>
-      <p>Unlocked conversations</p>
+      <p>Find Ggenre users from your contacts or open an unlocked conversation.</p>
     </div>
   </header>
 
@@ -27,6 +27,8 @@
           <span class="chat-unread-badge">{{ total_unread }}</span>
         {% endif %}
       </div>
+
+      {% include "chatapp/contact_discovery.html" %}
 
       <div class="chat-peer-list">
         {% for row in thread_rows %}

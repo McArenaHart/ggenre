@@ -72,6 +72,15 @@
               {% endfor %}
             </div>
 
+            <div class="form-group">
+              <label for="phone_number">Phone number</label>
+              <input type="tel" class="form-control {% if form.phone_number.errors %}is-invalid{% endif %}"
+                     id="phone_number" name="phone_number" inputmode="tel" autocomplete="tel"
+                     placeholder="+263771234567" value="{{ form.phone_number.value|default:'' }}" required />
+              <small class="form-text text-muted">Enter a working number in international format. We do not send an SMS verification code.</small>
+              {% for error in form.phone_number.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+            </div>
+
             <!-- Password Field -->
             <div class="form-group">
               <label for="password1">Password</label>

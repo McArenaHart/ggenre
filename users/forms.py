@@ -4,6 +4,7 @@ from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from .models import CustomUser, Role, Announcement
 from django.contrib.auth.forms import PasswordChangeForm
 from django.core.exceptions import ValidationError
+import re
 from django.contrib.auth.models import User
 
 
@@ -16,11 +17,16 @@ class UserRegistrationForm(UserCreationForm):
     password2 = forms.CharField(widget=forms.PasswordInput, label="Confirm Password")
     
     role = forms.ChoiceField(choices=[choice for choice in Role.CHOICES if choice[0] != Role.ADMIN])
+    phone_number = forms.CharField(
+        required=True,
+        max_length=16,
+        help_text="Use international format, for example +263771234567.",
+    )
     terms_accepted = forms.BooleanField(required=True, label="I agree to the Terms and Conditions")
 
     class Meta:
         model = CustomUser
-        fields = ['username', 'email', 'password1', 'password2', 'role']
+        fields = ['username', 'email', 'password1', 'password2', 'role', 'phone_number']
 
 
     def clean_username(self):
@@ -38,6 +44,12 @@ class UserRegistrationForm(UserCreationForm):
         if email_exists:
             raise forms.ValidationError("Unable to register with the provided details.")
         return email
+
+    def clean_phone_number(self):
+        number = normalize_phone_number(self.cleaned_data.get("phone_number"))
+        if CustomUser.objects.filter(phone_number=number).exists():
+            raise ValidationError("Unable to register with the provided details.")
+        return number
     
     def clean_terms_accepted(self):
         terms_accepted = self.cleaned_data.get('terms_accepted')
@@ -79,7 +91,27 @@ class ProfileUpdateForm(forms.ModelForm):
 
     class Meta:
         model = CustomUser
-        fields = ['username', 'email', 'profile_picture', 'bio']
+        fields = [
+            'username', 'email', 'phone_number', 'phone_discoverable',
+            'whatsapp_contact_enabled', 'profile_picture', 'bio',
+        ]
+
+    def clean_phone_number(self):
+        value = self.cleaned_data.get("phone_number")
+        if not value:
+            return None
+        normalized = normalize_phone_number(value)
+        duplicate = CustomUser.objects.filter(phone_number=normalized).exclude(pk=self.instance.pk).exists()
+        if duplicate:
+            raise ValidationError("Unable to save this phone number.")
+        return normalized
+
+    def clean(self):
+        cleaned = super().clean()
+        if not cleaned.get("phone_number"):
+            cleaned["phone_discoverable"] = False
+            cleaned["whatsapp_contact_enabled"] = False
+        return cleaned
 
     def clean_profile_picture(self):
         profile_picture = self.cleaned_data.get('profile_picture')
@@ -113,6 +145,13 @@ class ProfileUpdateForm(forms.ModelForm):
         if commit:
             user.save()
         return user
+
+
+def normalize_phone_number(value):
+    value = (value or "").strip()
+    if not re.fullmatch(r"\+[1-9]\d{7,14}", value):
+        raise ValidationError("Enter a phone number in international format, including + and country code.")
+    return value
 
 
 

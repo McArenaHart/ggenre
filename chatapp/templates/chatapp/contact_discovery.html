@@ -1,0 +1,62 @@
+<section class="chat-contact-finder" aria-labelledby="contact-discovery-title">
+  <div class="chat-contact-finder__top">
+    <div class="chat-contact-finder__identity">
+      <span class="chat-contact-finder__icon" aria-hidden="true"><i class="fas fa-user-friends"></i></span>
+      <div>
+        <h2 id="contact-discovery-title">Find people you know</h2>
+        <p>Search by number or check your contacts</p>
+      </div>
+    </div>
+    <button type="button" class="chat-contact-finder__pick" id="match-contacts-button">
+      <i class="fas fa-address-book" aria-hidden="true"></i><span>Contacts</span>
+    </button>
+  </div>
+  <form class="chat-contact-finder__search" action="{% url 'search_results' %}" method="get">
+    <label class="sr-only" for="contact-phone-search">Search Ggenre by phone number</label>
+    <i class="fas fa-search" aria-hidden="true"></i>
+    <input id="contact-phone-search" type="tel" name="q" inputmode="tel" placeholder="Phone number, including country code" />
+    <button type="submit">Search</button>
+  </form>
+  <p class="chat-contact-finder__status" id="contact-picker-status" aria-live="polite"></p>
+  <div class="chat-contact-finder__results" id="contact-matches"></div>
+</section>
+<script>
+(() => {
+  const button = document.getElementById('match-contacts-button');
+  const status = document.getElementById('contact-picker-status');
+  const results = document.getElementById('contact-matches');
+  if (!button) return;
+  if (!navigator.contacts || typeof navigator.contacts.select !== 'function') {
+    button.hidden = true;
+    status.textContent = 'Contact picking is unavailable in this browser. Search by phone number above.';
+    return;
+  }
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    try {
+      const selected = await navigator.contacts.select(['tel'], {multiple: true});
+      const phone_numbers = selected.flatMap(contact => contact.tel || []);
+      const response = await fetch('{% url "match_contacts" %}', {
+        method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}'},
+        body: JSON.stringify({phone_numbers})
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not check contacts.');
+      results.replaceChildren();
+      if (!data.matches.length) status.textContent = 'No selected contacts have a discoverable Ggenre account.';
+      else {
+        status.textContent = `${data.matches.length} Ggenre contact(s) found.`;
+        for (const match of data.matches) {
+          const row = document.createElement('div'); row.className = 'chat-contact-match';
+          const profile = document.createElement('a'); profile.className = 'chat-contact-match__name'; profile.href = match.profile_url; profile.textContent = match.username; row.append(profile);
+          const actions = document.createElement('span'); actions.className = 'chat-contact-match__actions';
+          if (match.chat_url) { const chat = document.createElement('a'); chat.className = 'chat-contact-match__chat'; chat.href = match.chat_url; chat.textContent = 'Ggenre chat'; actions.append(chat); }
+          if (match.whatsapp_url) { const wa = document.createElement('a'); wa.className = 'chat-contact-match__whatsapp'; wa.href = match.whatsapp_url; wa.target = '_blank'; wa.rel = 'noopener noreferrer'; wa.textContent = 'WhatsApp'; actions.append(wa); }
+          row.append(actions); results.append(row);
+        }
+      }
+    } catch (error) { status.textContent = error.name === 'AbortError' ? '' : error.message; }
+    finally { button.disabled = false; }
+  });
+})();
+</script>

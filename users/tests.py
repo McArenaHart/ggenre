@@ -64,6 +64,7 @@ class UsersAppTests(TestCase):
             {
                 "username": "new_user",
                 "email": "new_user@example.com",
+                "phone_number": "+263771234567",
                 "password1": "newuserpass123",
                 "password2": "newuserpass123",
                 "role": Role.FAN,
@@ -74,7 +75,78 @@ class UsersAppTests(TestCase):
 
         new_user = CustomUser.objects.get(username="new_user")
         self.assertTrue(new_user.is_active)
+        self.assertEqual(new_user.phone_number, "+263771234567")
+        self.assertFalse(new_user.phone_discoverable)
+        self.assertFalse(new_user.whatsapp_contact_enabled)
         self.assertRedirects(response, reverse("login"))
+
+    def test_registration_requires_international_phone_number(self):
+        response = self.client.post(
+            self.register_url,
+            {
+                "username": "bad_phone_user",
+                "email": "bad_phone@example.com",
+                "phone_number": "0771234567",
+                "password1": "newuserpass123",
+                "password2": "newuserpass123",
+                "role": Role.FAN,
+                "terms_accepted": True,
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(CustomUser.objects.filter(username="bad_phone_user").exists())
+
+    def test_phone_search_requires_discoverability_opt_in(self):
+        self.fan_user.phone_number = "+263771111111"
+        self.fan_user.save(update_fields=["phone_number"])
+        anonymous = self.client.get(reverse("search_results"), {"q": "+263771111111"})
+        self.assertNotContains(anonymous, self.fan_user.username)
+        self.client.force_login(self.artist_user)
+        hidden = self.client.get(reverse("search_results"), {"q": "+263771111111"})
+        self.assertNotContains(hidden, self.fan_user.username)
+        self.fan_user.phone_discoverable = True
+        self.fan_user.save(update_fields=["phone_discoverable"])
+        visible = self.client.get(reverse("search_results"), {"q": "+263771111111"})
+        self.assertContains(visible, self.fan_user.username)
+
+    def test_contact_match_only_returns_opted_in_users_without_phone_numbers(self):
+        self.fan_user.phone_number = "+263771111111"
+        self.fan_user.phone_discoverable = True
+        self.fan_user.whatsapp_contact_enabled = True
+        self.fan_user.save(update_fields=["phone_number", "phone_discoverable", "whatsapp_contact_enabled"])
+        self.client.force_login(self.artist_user)
+        response = self.client.post(
+            reverse("match_contacts"),
+            data='{"phone_numbers":["+263771111111"]}',
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["matches"][0]["username"], self.fan_user.username)
+        self.assertIsNone(response.json()["matches"][0]["chat_url"])
+        self.assertNotIn("phone_number", response.json()["matches"][0])
+
+    def test_contact_match_rejects_non_object_json(self):
+        self.client.force_login(self.artist_user)
+
+        response = self.client.post(
+            reverse("match_contacts"), data='["+263771111111"]', content_type="application/json"
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json(), {"error": "Invalid contacts list."})
+
+    def test_contact_match_throttle_is_stored_per_user(self):
+        self.client.force_login(self.artist_user)
+        url = reverse("match_contacts")
+
+        responses = [
+            self.client.post(url, data='{"phone_numbers":[]}', content_type="application/json")
+            for _ in range(6)
+        ]
+
+        self.assertEqual([response.status_code for response in responses], [200] * 5 + [429])
+        self.artist_user.refresh_from_db()
+        self.assertEqual(self.artist_user.contact_match_attempts, 5)
 
     def test_register_rejects_duplicate_email(self):
         initial_count = CustomUser.objects.count()
@@ -84,6 +156,7 @@ class UsersAppTests(TestCase):
             {
                 "username": "different_username",
                 "email": self.admin_data["email"],  # Already used by setup user
+                "phone_number": "+263772222222",
                 "password1": "anotherpass123",
                 "password2": "anotherpass123",
                 "role": Role.FAN,
@@ -102,6 +175,7 @@ class UsersAppTests(TestCase):
             {
                 "username": "new_user_honeypot",
                 "email": "new_user_honeypot@example.com",
+                "phone_number": "+263773333333",
                 "password1": "newuserpass123",
                 "password2": "newuserpass123",
                 "role": Role.FAN,
@@ -117,6 +191,7 @@ class UsersAppTests(TestCase):
         payload = {
             "username": "rate_limit_user",
             "email": "rate_limit_user@example.com",
+            "phone_number": "+263774444444",
             "password1": "newuserpass123",
             "password2": "different-password123",
             "role": Role.FAN,
@@ -375,14 +450,14 @@ class UsersAppTests(TestCase):
         self.assertNotContains(response, reverse("chatapp:rate_user", args=[self.fan_user.id]))
         self.assertNotContains(response, "profile-match-rating")
 
-    def test_profile_hides_peer_message_shortcut_for_rating_unlocked_users(self):
+    def test_profile_shows_peer_message_shortcut_for_rating_unlocked_users(self):
         record_match_rating(self.artist_user, self.fan_user, 8)
 
         self.client.force_login(self.artist_user)
         response = self.client.get(reverse("user_profile", args=[self.fan_user.id]))
 
         self.assertEqual(response.status_code, 200)
-        self.assertNotContains(response, reverse("chatapp:direct", args=[self.fan_user.id]))
+        self.assertContains(response, reverse("chatapp:direct", args=[self.fan_user.id]))
         self.assertNotContains(response, "profile-match-rating")
 
     def test_artist_list_uses_directory_cards_and_stable_avatars(self):

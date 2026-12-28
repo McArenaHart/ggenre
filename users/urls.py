@@ -46,4 +46,5 @@ urlpatterns = [
         name="delete_announcement",
     ),
     path("search/", views.search_results, name="search_results"),
+    path("contacts/match/", views.match_contacts, name="match_contacts"),
 ]

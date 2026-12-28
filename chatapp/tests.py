@@ -102,6 +102,14 @@ class ChatAppTests(TestCase):
         self.assertNotContains(response, "chat_suspended")
         self.assertNotContains(response, "chat_inactive")
 
+    def test_messages_section_always_shows_contact_discovery(self):
+        self.client.login(username="chat_owner", password="password123")
+        response = self.client.get(reverse("chatapp:index"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Find people you know")
+        self.assertContains(response, "match-contacts-button")
+
     def test_artist_inbox_shows_rating_received_from_peer(self):
         self.member.role = Role.ARTIST
         self.member.save(update_fields=["role"])
@@ -298,6 +306,7 @@ class ChatAppTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Admin Inbox")
+        self.assertContains(response, "Find people you know")
         self.assertContains(response, "chat_owner")
         self.assertContains(response, "2")
         self.assertContains(response, reverse("chatapp:direct", args=[self.owner.id]))

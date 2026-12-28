@@ -2,12 +2,13 @@ from django.shortcuts import render, redirect, get_object_or_404, HttpResponse
 from django.contrib.auth import login, authenticate, logout, get_user_model
 from django.contrib.auth.decorators import login_required, permission_required
 from django.views.decorators.http import require_POST
+from django.db import transaction
 from django.db.models import F, Q
 from django.contrib import messages
 from .forms import UserRegistrationForm, LoginForm, ProfileUpdateForm, AnnouncementForm
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic import UpdateView
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.contrib.auth.tokens import default_token_generator
 import random
 from django.http import JsonResponse
@@ -1227,6 +1228,14 @@ def search_results(request):
         users = CustomUser.objects.filter(
             Q(username__icontains=query) | Q(email__icontains=query)
         )
+        # Phone searches are exact and only return accounts that opted in.
+        phone_query = "".join(ch for ch in query if ch.isdigit())
+        if request.user.is_authenticated and len(phone_query) >= 8:
+            phone_users = CustomUser.objects.filter(
+                phone_number="+" + phone_query,
+                phone_discoverable=True,
+            )
+            users = (users | phone_users).distinct()
 
         # Search for content
         content = Content.objects.filter(
@@ -1242,6 +1251,60 @@ def search_results(request):
             "content": content,
         },
     )
+
+
+@login_required
+@require_POST
+def match_contacts(request):
+    """Match user-selected address book entries without retaining contact data."""
+    import json
+
+    try:
+        payload = json.loads(request.body or b"{}")
+        if not isinstance(payload, dict):
+            raise ValueError
+        numbers = payload.get("phone_numbers", [])
+        if not isinstance(numbers, list) or len(numbers) > 200:
+            raise ValueError
+        normalized = {"+" + "".join(ch for ch in str(number) if ch.isdigit()) for number in numbers}
+        normalized = {number for number in normalized if 9 <= len(number) <= 16}
+    except (ValueError, TypeError, json.JSONDecodeError):
+        return JsonResponse({"error": "Invalid contacts list."}, status=400)
+
+    current_time = timezone.now()
+    window_start = current_time - timedelta(seconds=60)
+    with transaction.atomic():
+        user = CustomUser.objects.select_for_update().only(
+            "contact_match_window_started_at", "contact_match_attempts"
+        ).get(pk=request.user.pk)
+        if user.contact_match_window_started_at is None or user.contact_match_window_started_at <= window_start:
+            user.contact_match_window_started_at = current_time
+            user.contact_match_attempts = 1
+        elif user.contact_match_attempts >= 5:
+            return JsonResponse({"error": "Please wait before checking more contacts."}, status=429)
+        else:
+            user.contact_match_attempts += 1
+        user.save(update_fields=["contact_match_window_started_at", "contact_match_attempts"])
+
+    matches = CustomUser.objects.filter(
+        phone_number__in=normalized,
+        phone_discoverable=True,
+    ).exclude(pk=request.user.pk).only("id", "username", "profile_picture", "whatsapp_contact_enabled", "phone_number")
+    from chatapp.services import users_can_peer_chat
+
+    return JsonResponse({
+        "matches": [
+            {
+                "id": user.pk,
+                "username": user.username,
+                "profile_url": reverse("user_profile", args=[user.pk]),
+                "chat_url": reverse("chatapp:direct", args=[user.pk]) if users_can_peer_chat(request.user, user) else None,
+                "whatsapp_url": f"https://wa.me/{user.phone_number.lstrip('+')}" if user.whatsapp_contact_enabled else None,
+                "avatar_url": user.get_profile_picture(),
+            }
+            for user in matches
+        ]
+    })
 
 
 from django.core.paginator import Paginator

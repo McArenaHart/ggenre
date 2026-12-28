@@ -70,6 +70,141 @@
   font-size: 0.82rem;
 }
 
+.chat-contact-finder {
+  background: linear-gradient(135deg, rgba(122, 237, 238, 0.07), rgba(36, 124, 255, 0.045));
+  border-bottom: 1px solid var(--gg-border);
+  padding: 0.85rem 1rem;
+}
+
+.chat-contact-finder__top,
+.chat-contact-finder__identity,
+.chat-contact-match,
+.chat-contact-match__actions {
+  align-items: center;
+  display: flex;
+}
+
+.chat-contact-finder__top {
+  gap: 0.6rem;
+  justify-content: space-between;
+}
+
+.chat-contact-finder__identity { gap: 0.6rem; min-width: 0; }
+
+.chat-contact-finder__icon {
+  align-items: center;
+  background: rgba(122, 237, 238, 0.12);
+  border: 1px solid rgba(122, 237, 238, 0.2);
+  border-radius: 10px;
+  color: var(--gg-neon-cyan);
+  display: inline-flex;
+  flex: 0 0 auto;
+  height: 36px;
+  justify-content: center;
+  width: 36px;
+}
+
+.chat-contact-finder__identity h2 {
+  color: var(--gg-text);
+  font-size: 0.88rem;
+  font-weight: 800;
+  margin: 0;
+}
+
+.chat-contact-finder__identity p {
+  color: var(--gg-text-muted);
+  font-size: 0.72rem;
+  margin: 0.12rem 0 0;
+}
+
+.chat-contact-finder__pick,
+.chat-contact-finder__search button {
+  align-items: center;
+  background: rgba(122, 237, 238, 0.12);
+  border: 1px solid rgba(122, 237, 238, 0.25);
+  border-radius: 8px;
+  color: var(--gg-neon-cyan);
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-size: 0.76rem;
+  font-weight: 800;
+  gap: 0.38rem;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0.4rem 0.62rem;
+}
+
+.chat-contact-finder__pick:hover,
+.chat-contact-finder__pick:focus,
+.chat-contact-finder__search button:hover,
+.chat-contact-finder__search button:focus {
+  background: rgba(122, 237, 238, 0.2);
+  color: var(--gg-text);
+  outline: 2px solid rgba(122, 237, 238, 0.25);
+  outline-offset: 1px;
+}
+
+.chat-contact-finder__search {
+  align-items: center;
+  background: rgba(5, 6, 13, 0.28);
+  border: 1px solid var(--gg-border);
+  border-radius: 9px;
+  color: var(--gg-text-muted);
+  display: flex;
+  gap: 0.55rem;
+  margin-top: 0.7rem;
+  min-width: 0;
+  padding: 0.25rem 0.3rem 0.25rem 0.65rem;
+}
+
+.chat-contact-finder__search > i { font-size: 0.75rem; }
+
+.chat-contact-finder__search input {
+  background: transparent;
+  border: 0;
+  color: var(--gg-text);
+  flex: 1 1 auto;
+  font-size: 0.77rem;
+  min-width: 0;
+  outline: 0;
+  padding: 0.35rem 0;
+}
+
+.chat-contact-finder__search input::placeholder { color: var(--gg-text-muted); opacity: 0.85; }
+
+.chat-contact-finder__search button { min-height: 30px; padding: 0.3rem 0.58rem; }
+
+.chat-contact-finder__status {
+  color: var(--gg-text-muted);
+  font-size: 0.72rem;
+  margin: 0.45rem 0 0;
+}
+
+.chat-contact-finder__status:empty { display: none; }
+
+.chat-contact-match {
+  border-top: 1px solid var(--gg-border);
+  gap: 0.5rem;
+  justify-content: space-between;
+  padding: 0.48rem 0;
+}
+
+.chat-contact-match__name {
+  color: var(--gg-text);
+  font-size: 0.78rem;
+  font-weight: 800;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-contact-match__actions { flex: 0 0 auto; gap: 0.5rem; }
+.chat-contact-match__chat,
+.chat-contact-match__whatsapp { font-size: 0.72rem; font-weight: 800; }
+.chat-contact-match__chat { color: var(--gg-neon-cyan); }
+.chat-contact-match__whatsapp { color: #4bc98b; }
+
 .chat-peer-list {
   display: flex;
   flex-direction: column;

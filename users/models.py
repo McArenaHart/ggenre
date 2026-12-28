@@ -33,6 +33,13 @@ class Role:
 class CustomUser(AbstractUser):
     # Role definition: Each user can have one of the roles - Admin, Artist, or Fan
     role = models.CharField(max_length=10, choices=Role.CHOICES, default=Role.FAN)
+    # Existing accounts remain valid with no phone number. New registration
+    # requires one, while discovery and WhatsApp sharing are opt-in separately.
+    phone_number = models.CharField(max_length=16, null=True, blank=True, unique=True)
+    phone_discoverable = models.BooleanField(default=False)
+    whatsapp_contact_enabled = models.BooleanField(default=False)
+    contact_match_window_started_at = models.DateTimeField(null=True, blank=True)
+    contact_match_attempts = models.PositiveSmallIntegerField(default=0)
 
     # Additional profile information
     profile_picture = models.ImageField(upload_to='profile_pictures/', null=True, blank=True)
