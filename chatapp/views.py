@@ -49,6 +49,7 @@ from .services import (
     review_token_purchase_request,
     submit_mission_proof,
     users_can_peer_chat,
+    users_are_valid_peer_candidates,
 )
 
 
@@ -369,6 +370,25 @@ def chat_index(request):
             "total_unread": total_unread,
         },
     )
+
+
+@login_required
+@require_POST
+def start_profile_chat(request, user_id):
+    other_user = get_object_or_404(
+        CustomUser.objects.exclude(id=request.user.id)
+        .exclude(is_suspended_by_admin=True)
+        .filter(is_active=True),
+        id=user_id,
+    )
+    if not users_are_valid_peer_candidates(request.user, other_user):
+        return HttpResponseForbidden()
+
+    thread, _ = PeerChatThread.get_or_create_for_users(request.user, other_user)
+    if not thread.profile_chat_allowed:
+        thread.profile_chat_allowed = True
+        thread.save(update_fields=["profile_chat_allowed", "updated_at"])
+    return redirect("chatapp:direct", user_id=other_user.id)
 
 
 @login_required

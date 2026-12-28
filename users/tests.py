@@ -469,14 +469,37 @@ class UsersAppTests(TestCase):
         self.assertContains(response, "Chat on Ggenre")
         self.assertContains(response, "Chat on WhatsApp")
 
-    def test_profile_hides_peer_message_shortcut_until_rating_unlock(self):
+    def test_profile_shows_chat_start_without_contact_match(self):
         self.client.force_login(self.artist_user)
         response = self.client.get(reverse("user_profile", args=[self.fan_user.id]))
 
         self.assertEqual(response.status_code, 200)
-        self.assertNotContains(response, reverse("chatapp:direct", args=[self.fan_user.id]))
+        self.assertContains(
+            response,
+            reverse("chatapp:start_profile_chat", args=[self.fan_user.id]),
+        )
+        self.assertNotContains(
+            response,
+            f'href="{reverse("chatapp:direct", args=[self.fan_user.id])}"',
+        )
         self.assertNotContains(response, reverse("chatapp:rate_user", args=[self.fan_user.id]))
         self.assertNotContains(response, "profile-match-rating")
+
+    def test_profile_chat_start_opens_thread_without_contact_match(self):
+        self.client.force_login(self.artist_user)
+        response = self.client.post(
+            reverse("chatapp:start_profile_chat", args=[self.fan_user.id])
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("chatapp:direct", args=[self.fan_user.id]),
+        )
+        user_one, user_two = PeerChatThread.ordered_users(self.artist_user, self.fan_user)
+        thread = PeerChatThread.objects.get(user_one=user_one, user_two=user_two)
+        self.assertTrue(thread.profile_chat_allowed)
+        direct_response = self.client.get(reverse("chatapp:direct", args=[self.fan_user.id]))
+        self.assertEqual(direct_response.status_code, 200)
 
     def test_profile_shows_peer_message_shortcut_for_rating_unlocked_users(self):
         self.fan_user.phone_number = "+263771111111"

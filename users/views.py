@@ -962,6 +962,7 @@ def _profile_context(profile_user, viewer, form):
         "following_count": following.count(),
         "followers": followers,
         "following": following,
+        "can_start_profile_chat": False,
         "subscription_status": "Inactive",
         "upload_limit": 0,
         "vote_limit": 0,
@@ -991,6 +992,13 @@ def _profile_context(profile_user, viewer, form):
         )
 
     if profile_user != viewer and not viewer.is_admin() and not profile_user.is_admin():
+        can_start_profile_chat = (
+            viewer.is_active
+            and not viewer.is_suspended_by_admin
+            and profile_user.is_active
+            and not profile_user.is_suspended_by_admin
+        )
+        context["can_start_profile_chat"] = can_start_profile_chat
         try:
             from chatapp.models import MatchRating
             from chatapp.services import get_match_score, users_can_peer_chat
@@ -1022,6 +1030,7 @@ def _profile_context(profile_user, viewer, form):
                     "viewer_match_rating": None,
                     "profile_user_match_rating": None,
                     "can_direct_chat": False,
+                    "can_start_profile_chat": can_start_profile_chat,
                     "match_score": None,
                 }
             )

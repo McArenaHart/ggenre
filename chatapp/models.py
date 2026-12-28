@@ -479,6 +479,7 @@ class PeerChatThread(models.Model):
     unread_count_user_two = models.PositiveIntegerField(default=0)
     admin_approved = models.BooleanField(default=False)
     contact_matched = models.BooleanField(default=False)
+    profile_chat_allowed = models.BooleanField(default=False)
     approved_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,

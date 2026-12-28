@@ -178,7 +178,10 @@ def users_can_peer_chat(first_user, second_user):
 
     user_one, user_two = PeerChatThread.ordered_users(first_user, second_user)
     return PeerChatThread.objects.filter(
-        Q(admin_approved=True) | Q(contact_matched=True) | Q(unlocked_until__gt=timezone.now()),
+        Q(admin_approved=True)
+        | Q(contact_matched=True)
+        | Q(profile_chat_allowed=True)
+        | Q(unlocked_until__gt=timezone.now()),
         user_one=user_one,
         user_two=user_two,
     ).exists()
@@ -190,7 +193,10 @@ def peer_unread_total(user):
         return 0
     eligible = PeerChatThread.objects.filter(
         Q(user_one=user) | Q(user_two=user),
-        Q(admin_approved=True) | Q(contact_matched=True) | Q(unlocked_until__gt=timezone.now()),
+        Q(admin_approved=True)
+        | Q(contact_matched=True)
+        | Q(profile_chat_allowed=True)
+        | Q(unlocked_until__gt=timezone.now()),
         user_one__is_active=True, user_two__is_active=True,
         user_one__is_suspended_by_admin=False, user_two__is_suspended_by_admin=False,
     ).exclude(user_one__role=Role.ADMIN).exclude(user_two__role=Role.ADMIN).exclude(user_one=F("user_two"))
@@ -275,7 +281,7 @@ def sync_peer_chat_access(first_user, second_user):
         return None
 
     unlocked_until = _active_rating_until(first_user, second_user)
-    if thread.admin_approved or thread.contact_matched:
+    if thread.admin_approved or thread.contact_matched or thread.profile_chat_allowed:
         thread.unlocked_until = unlocked_until
         thread.save(update_fields=["unlocked_until", "updated_at"])
         return thread

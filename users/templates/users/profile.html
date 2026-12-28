@@ -4,7 +4,7 @@
 {% block title %}{{ profile_user.username }}'s Profile{% endblock %}
 
 {% block extra_css %}
-<link href="{% static 'css/pages/users-profile.css' %}?v=20261228contactactions1" rel="stylesheet" />
+<link href="{% static 'css/pages/users-profile.css' %}?v=20261228contactactions2" rel="stylesheet" />
 {% endblock extra_css %}
 
 {% block content %}
@@ -50,10 +50,13 @@
                     <div class="profile-follow-form mb-2">
                         {% if can_direct_chat %}
                             <a class="btn btn-primary btn-sm" href="{% url 'chatapp:direct' profile_user.id %}"><i class="fas fa-comment-dots" aria-hidden="true"></i> Chat on Ggenre</a>
-                        {% elif profile_user.phone_discoverable %}
-                            <a class="btn btn-outline-primary btn-sm" href="{% url 'chatapp:index' %}" title="Check your contacts to open a Ggenre conversation"><i class="fas fa-address-book" aria-hidden="true"></i> Check contacts to chat</a>
+                        {% elif can_start_profile_chat %}
+                            <form method="post" action="{% url 'chatapp:start_profile_chat' profile_user.id %}" class="profile-chat-start-form">
+                                {% csrf_token %}
+                                <button class="btn btn-primary btn-sm" type="submit"><i class="fas fa-comment-dots" aria-hidden="true"></i> Chat on Ggenre</button>
+                            </form>
                         {% else %}
-                            <span class="btn btn-outline-primary btn-sm profile-contact-action--unavailable" aria-disabled="true" title="This profile has not enabled contact based inbox chat"><i class="fas fa-comment-dots" aria-hidden="true"></i> Ggenre chat unavailable</span>
+                            <span class="btn btn-outline-primary btn-sm profile-contact-action--unavailable" aria-disabled="true" title="Chat is unavailable for this account"><i class="fas fa-comment-dots" aria-hidden="true"></i> Ggenre chat unavailable</span>
                         {% endif %}
                         {% if profile_user.whatsapp_contact_enabled and profile_user.phone_number %}
                             <a class="btn btn-success btn-sm" href="https://wa.me/{{ profile_user.phone_number|slice:'1:' }}" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp" aria-hidden="true"></i> Chat on WhatsApp</a>
@@ -80,7 +83,7 @@
                         <strong class="profile-contact-preview__title">Contact options for visitors</strong>
                         <div class="profile-contact-preview__item">
                             <span><i class="fas fa-comment-dots" aria-hidden="true"></i> Chat on Ggenre</span>
-                            <small>{% if profile_user.phone_discoverable %}Available after a contact match{% else %}Turn on contact discovery below{% endif %}</small>
+                            <small>Available from your profile without a contact match</small>
                         </div>
                         <div class="profile-contact-preview__item">
                             <span><i class="fab fa-whatsapp" aria-hidden="true"></i> Chat on WhatsApp</span>
@@ -239,7 +242,7 @@
                     </div>
                     <div class="form-check mb-2">
                         <input class="form-check-input" type="checkbox" name="phone_discoverable" id="phone_discoverable" {% if form.phone_discoverable.value %}checked{% endif %}>
-                        <label class="form-check-label" for="phone_discoverable">Let Ggenre users find me by this number and start an inbox chat after matching contacts</label>
+                        <label class="form-check-label" for="phone_discoverable">Let Ggenre users find me by this number in their contacts</label>
                     </div>
                     <div class="form-check mb-3">
                         <input class="form-check-input" type="checkbox" name="whatsapp_contact_enabled" id="whatsapp_contact_enabled" {% if form.whatsapp_contact_enabled.value %}checked{% endif %}>

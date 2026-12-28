@@ -60,6 +60,7 @@ urlpatterns = [
     path("token-purchases/request/", views.token_purchase_create, name="token_purchase_create"),
     path("token-purchases/<int:request_id>/review/", views.token_purchase_review, name="token_purchase_review"),
     path("rate/<int:user_id>/", views.rate_user, name="rate_user"),
+    path("u/<int:user_id>/start/", views.start_profile_chat, name="start_profile_chat"),
     path("u/<int:user_id>/media/", views.direct_chat_media_upload, name="direct_media_upload"),
     path("u/<int:user_id>/history/", views.direct_chat_history, name="direct_history"),
     path("u/<int:user_id>/", views.direct_chat, name="direct"),
