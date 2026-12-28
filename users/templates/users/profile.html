@@ -17,7 +17,8 @@
                 </div>
 
                 <div class="profile-identity">
-                    <h1 class="profile-name mb-1">{{ profile_user.username }}</h1>
+                    <h1 class="profile-name mb-1">{{ profile_user.get_full_name|default:profile_user.username }}</h1>
+                    {% if profile_user.get_full_name %}<p class="profile-email mb-1">@{{ profile_user.username }}</p>{% endif %}
                     <p class="profile-role mb-2">
                         {% if is_artist %}
                             <i class="fas fa-music"></i> Artist
@@ -47,8 +48,8 @@
 
                 {% if request.user != profile_user %}
                     <div class="profile-follow-form mb-2">
-                        {% if can_peer_chat %}
-                            <a class="btn btn-primary btn-sm" href="{% url 'chatapp:direct' profile_user.id %}"><i class="fas fa-comment"></i> Chat on Ggenre</a>
+                        {% if can_direct_chat %}
+                            <a class="btn btn-primary btn-sm" href="{% url 'chatapp:direct' profile_user.id %}"><i class="fas fa-inbox"></i> Ggenre Inbox</a>
                         {% endif %}
                         {% if profile_user.whatsapp_contact_enabled and profile_user.phone_number %}
                             <a class="btn btn-success btn-sm" href="https://wa.me/{{ profile_user.phone_number|slice:'1:' }}" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp"></i> Chat on WhatsApp</a>
@@ -186,6 +187,20 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
+                                <label for="profile_first_name">First name</label>
+                                <input id="profile_first_name" type="text" name="first_name" autocomplete="given-name" value="{{ form.first_name.value|default_if_none:'' }}" class="form-control">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="profile_last_name">Last name</label>
+                                <input id="profile_last_name" type="text" name="last_name" autocomplete="family-name" value="{{ form.last_name.value|default_if_none:'' }}" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
                                 <label for="profile_username">Username</label>
                                 <input id="profile_username" type="text" name="username" value="{{ form.username.value|default_if_none:'' }}" class="form-control">
                             </div>
@@ -206,7 +221,7 @@
                     </div>
                     <div class="form-check mb-2">
                         <input class="form-check-input" type="checkbox" name="phone_discoverable" id="phone_discoverable" {% if form.phone_discoverable.value %}checked{% endif %}>
-                        <label class="form-check-label" for="phone_discoverable">Let Ggenre users find me by this number and their contacts</label>
+                        <label class="form-check-label" for="phone_discoverable">Let Ggenre users find me by this number and start an inbox chat after matching contacts</label>
                     </div>
                     <div class="form-check mb-3">
                         <input class="form-check-input" type="checkbox" name="whatsapp_contact_enabled" id="whatsapp_contact_enabled" {% if form.whatsapp_contact_enabled.value %}checked{% endif %}>

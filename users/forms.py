@@ -92,7 +92,7 @@ class ProfileUpdateForm(forms.ModelForm):
     class Meta:
         model = CustomUser
         fields = [
-            'username', 'email', 'phone_number', 'phone_discoverable',
+            'first_name', 'last_name', 'username', 'email', 'phone_number', 'phone_discoverable',
             'whatsapp_contact_enabled', 'profile_picture', 'bio',
         ]
 

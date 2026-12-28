@@ -4,6 +4,11 @@
 {% block content %}
 <div class="container mt-4">
     <h3>Search Results for: "{{ query }}"</h3>
+    <form class="form-inline mb-4" method="get" action="{% url 'search_results' %}">
+        <label class="sr-only" for="people-search-query">Search names, phone numbers, and content</label>
+        <input id="people-search-query" class="form-control mr-2" type="search" name="q" value="{{ query }}" placeholder="Search names or phone numbers" required>
+        <button class="btn btn-outline-primary" type="submit"><i class="fas fa-search" aria-hidden="true"></i> Search</button>
+    </form>
 
     {% if users or content %}
         
@@ -15,7 +20,8 @@
             <div class="col-md-4">
                 <div class="card shadow-sm p-3 d-flex align-items-center">
                     {% include "partials/user_avatar.html" with avatar_user=user size=60 class_name="mb-2" alt_text=user.username %}
-                    <h6 class="font-weight-bold">{{ user.username }}</h6>
+                    <h6 class="font-weight-bold">{{ user.get_full_name|default:user.username }}</h6>
+                    {% if user.get_full_name %}<p class="text-muted small mb-1">@{{ user.username }}</p>{% endif %}
                     <p class="text-muted">{{ user.get_role_display }}</p>
                     <div class="d-flex flex-wrap justify-content-center mt-2">
                         <a href="{% url 'user_profile' user.id %}" class="btn btn-outline-primary btn-sm mr-2 mb-2">View Profile</a>

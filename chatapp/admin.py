@@ -37,12 +37,13 @@ class PeerChatThreadAdmin(admin.ModelAdmin):
         "user_one",
         "user_two",
         "admin_approved",
+        "contact_matched",
         "approved_by",
         "approved_at",
         "unlocked_until",
         "last_contact_at",
     )
-    list_filter = ("admin_approved", "approved_at", "unlocked_until", "last_contact_at")
+    list_filter = ("admin_approved", "contact_matched", "approved_at", "unlocked_until", "last_contact_at")
     search_fields = ("user_one__username", "user_two__username", "approved_by__username")
     readonly_fields = ("created_at", "updated_at", "last_contact_at")
 

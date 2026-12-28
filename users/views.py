@@ -990,11 +990,21 @@ def _profile_context(profile_user, viewer, form):
             }
         )
 
-    if profile_user != viewer and not viewer.is_admin() and not profile_user.is_admin():
+    if profile_user != viewer:
         try:
             from chatapp.models import MatchRating
             from chatapp.services import get_match_score, users_can_peer_chat
 
+            can_direct_chat = (
+                viewer.is_active
+                and not viewer.is_suspended_by_admin
+                and profile_user.is_active
+                and not profile_user.is_suspended_by_admin
+                and (
+                    viewer.is_admin() != profile_user.is_admin()
+                    or users_can_peer_chat(viewer, profile_user)
+                )
+            )
             context.update(
                 {
                     "viewer_match_rating": MatchRating.objects.filter(
@@ -1005,7 +1015,7 @@ def _profile_context(profile_user, viewer, form):
                         rater=profile_user,
                         rated=viewer,
                     ).first(),
-                    "can_peer_chat": users_can_peer_chat(viewer, profile_user),
+                    "can_direct_chat": can_direct_chat,
                     "match_score": get_match_score(viewer, profile_user),
                 }
             )
@@ -1014,7 +1024,7 @@ def _profile_context(profile_user, viewer, form):
                 {
                     "viewer_match_rating": None,
                     "profile_user_match_rating": None,
-                    "can_peer_chat": False,
+                    "can_direct_chat": False,
                     "match_score": None,
                 }
             )
@@ -1024,7 +1034,7 @@ def _profile_context(profile_user, viewer, form):
                 "followed_artists": profile_user.following.filter(
                     following__role=Role.ARTIST
                 ).select_related("following"),
-                "can_peer_chat": False,
+                "can_direct_chat": False,
                 "match_score": None,
                 "viewer_match_rating": None,
                 "profile_user_match_rating": None,
@@ -1224,16 +1234,27 @@ def search_results(request):
     users, content = [], []
 
     if query:
-        # Search for users (Check if users exist)
-        users = CustomUser.objects.filter(
-            Q(username__icontains=query) | Q(email__icontains=query)
-        )
+        # Search each word against public name fields so a full name such as
+        # "Sam Lee" can find first_name=Sam and last_name=Lee.
+        user_query = CustomUser.objects.all()
+        for word in query.split():
+            user_query = user_query.filter(
+                Q(username__icontains=word)
+                | Q(first_name__icontains=word)
+                | Q(last_name__icontains=word)
+                | Q(email__icontains=query)
+            )
+        users = user_query.filter(is_active=True, is_suspended_by_admin=False)
         # Phone searches are exact and only return accounts that opted in.
         phone_query = "".join(ch for ch in query if ch.isdigit())
+        if phone_query.startswith("00"):
+            phone_query = phone_query[2:]
         if request.user.is_authenticated and len(phone_query) >= 8:
             phone_users = CustomUser.objects.filter(
                 phone_number="+" + phone_query,
                 phone_discoverable=True,
+                is_active=True,
+                is_suspended_by_admin=False,
             )
             users = (users | phone_users).distinct()
 
@@ -1266,8 +1287,17 @@ def match_contacts(request):
         numbers = payload.get("phone_numbers", [])
         if not isinstance(numbers, list) or len(numbers) > 200:
             raise ValueError
-        normalized = {"+" + "".join(ch for ch in str(number) if ch.isdigit()) for number in numbers}
-        normalized = {number for number in normalized if 9 <= len(number) <= 16}
+        normalized_contacts = []
+        for number in numbers:
+            digits = "".join(ch for ch in str(number) if ch.isdigit())
+            if digits.startswith("00"):
+                digits = digits[2:]
+            normalized_contacts.append(
+                "+" + digits
+                if 8 <= len(digits) <= 15 and not digits.startswith("0")
+                else None
+            )
+        normalized = {number for number in normalized_contacts if number}
     except (ValueError, TypeError, json.JSONDecodeError):
         return JsonResponse({"error": "Invalid contacts list."}, status=400)
 
@@ -1289,8 +1319,35 @@ def match_contacts(request):
     matches = CustomUser.objects.filter(
         phone_number__in=normalized,
         phone_discoverable=True,
-    ).exclude(pk=request.user.pk).only("id", "username", "profile_picture", "whatsapp_contact_enabled", "phone_number")
-    from chatapp.services import users_can_peer_chat
+        is_active=True,
+        is_suspended_by_admin=False,
+    ).exclude(pk=request.user.pk).only(
+        "id", "username", "profile_picture", "whatsapp_contact_enabled",
+        "phone_number", "role", "is_active", "is_suspended_by_admin",
+    )
+    from chatapp.models import PeerChatThread
+    from chatapp.services import users_are_valid_peer_candidates, users_can_peer_chat
+
+    matches = list(matches)
+    if request.user.is_active and not request.user.is_suspended_by_admin:
+        for matched_user in matches:
+            if users_are_valid_peer_candidates(request.user, matched_user):
+                thread, _ = PeerChatThread.get_or_create_for_users(request.user, matched_user)
+                if not thread.contact_matched:
+                    thread.contact_matched = True
+                    thread.save(update_fields=["contact_matched", "updated_at"])
+
+    def can_direct_chat(user):
+        return bool(
+            request.user.is_active
+            and not request.user.is_suspended_by_admin
+            and user.is_active
+            and not user.is_suspended_by_admin
+            and (
+                request.user.is_admin() != user.is_admin()
+                or users_can_peer_chat(request.user, user)
+            )
+        )
 
     return JsonResponse({
         "matches": [
@@ -1298,9 +1355,14 @@ def match_contacts(request):
                 "id": user.pk,
                 "username": user.username,
                 "profile_url": reverse("user_profile", args=[user.pk]),
-                "chat_url": reverse("chatapp:direct", args=[user.pk]) if users_can_peer_chat(request.user, user) else None,
+                "chat_url": reverse("chatapp:direct", args=[user.pk]) if can_direct_chat(user) else None,
                 "whatsapp_url": f"https://wa.me/{user.phone_number.lstrip('+')}" if user.whatsapp_contact_enabled else None,
                 "avatar_url": user.get_profile_picture(),
+                # Return positions only. Contact names stay in the browser.
+                "contact_indexes": [
+                    index for index, number in enumerate(normalized_contacts)
+                    if number == user.phone_number
+                ],
             }
             for user in matches
         ]

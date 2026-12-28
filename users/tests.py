@@ -109,6 +109,17 @@ class UsersAppTests(TestCase):
         visible = self.client.get(reverse("search_results"), {"q": "+263771111111"})
         self.assertContains(visible, self.fan_user.username)
 
+    def test_search_results_support_full_names(self):
+        self.fan_user.first_name = "Tariro"
+        self.fan_user.last_name = "Moyo"
+        self.fan_user.save(update_fields=["first_name", "last_name"])
+
+        response = self.client.get(reverse("search_results"), {"q": "Tariro Moyo"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(self.fan_user, response.context["users"])
+        self.assertContains(response, "Tariro Moyo")
+
     def test_contact_match_only_returns_opted_in_users_without_phone_numbers(self):
         self.fan_user.phone_number = "+263771111111"
         self.fan_user.phone_discoverable = True
@@ -122,7 +133,13 @@ class UsersAppTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["matches"][0]["username"], self.fan_user.username)
-        self.assertIsNone(response.json()["matches"][0]["chat_url"])
+        self.assertEqual(
+            response.json()["matches"][0]["chat_url"],
+            reverse("chatapp:direct", args=[self.fan_user.id]),
+        )
+        user_one, user_two = PeerChatThread.ordered_users(self.artist_user, self.fan_user)
+        thread = PeerChatThread.objects.get(user_one=user_one, user_two=user_two)
+        self.assertTrue(thread.contact_matched)
         self.assertNotIn("phone_number", response.json()["matches"][0])
 
     def test_contact_match_rejects_non_object_json(self):
@@ -515,6 +532,8 @@ class UsersAppTests(TestCase):
             {
                 "username": self.artist_user.username,
                 "email": self.artist_user.email,
+                "first_name": "Rudo",
+                "last_name": "Moyo",
                 "bio": "Updated bio",
                 "profile_picture": valid_image,
             },
@@ -523,6 +542,8 @@ class UsersAppTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.artist_user.refresh_from_db()
         self.assertEqual(self.artist_user.bio, "Updated bio")
+        self.assertEqual(self.artist_user.first_name, "Rudo")
+        self.assertEqual(self.artist_user.last_name, "Moyo")
 
     def test_access_restrictions(self):
         response = self.client.get(self.dashboard_url)
