@@ -726,7 +726,11 @@ body.app-theme[data-theme="light"] .watch-sidebar-section+.watch-sidebar-section
   }
 
   .watch-player .gg-youtube-frame {
-    padding-top: 64% !important;
+    aspect-ratio: 16 / 9;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    padding-top: 0 !important;
   }
 
   .watch-meta-row {
@@ -773,8 +777,9 @@ body.app-theme[data-theme="light"] .watch-sidebar-section+.watch-sidebar-section
   }
 
   .watch-related-thumb {
-    width: 138px;
-    flex-basis: 138px;
+    width: clamp(112px, 36vw, 148px);
+    max-width: 44%;
+    flex-basis: clamp(112px, 36vw, 148px);
   }
 }
 

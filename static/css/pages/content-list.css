@@ -215,7 +215,7 @@
 }
 
 .content-item .content-card-body {
-  flex: 1;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
@@ -225,7 +225,7 @@
 }
 
 .content-item .content-card:hover .content-card-body {
-  flex: 1;
+  flex: 1 1 auto;
 }
 
 .content-item .content-card-body h5 {
@@ -339,16 +339,20 @@ body.app-theme[data-theme="light"] .content-delete-btn:focus {
 
 @media (max-width: 767.98px) {
   .content-item .content-card {
-    --content-card-height: clamp(410px, 53vh, 480px);
-    height: var(--content-card-height);
-    min-height: var(--content-card-height);
-    max-height: var(--content-card-height);
+    height: auto;
+    min-height: 0;
+    max-height: none;
   }
 
   .content-item .content-card.h-100 {
-    height: var(--content-card-height) !important;
-    min-height: var(--content-card-height) !important;
-    max-height: var(--content-card-height) !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+
+  .content-item .content-card-media {
+    flex: 0 0 auto;
+    aspect-ratio: 16 / 9;
   }
 
   .content-toolbar {
