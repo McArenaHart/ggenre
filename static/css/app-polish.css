@@ -151,27 +151,65 @@ body.app-theme[data-theme="light"] .app-topbar {
 }
 
 .app-search-form {
+  width: min(540px, 40vw);
   max-width: 540px;
+  flex: 0 1 540px;
 }
 
-.app-search-form .form-control {
-  width: min(500px, 38vw);
-  min-height: 42px;
-  border-radius: 13px;
-  padding-inline: 1rem;
+.app-search-control {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.app-search-control .form-control {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 14px;
+  padding: 0.65rem 3.15rem 0.65rem 1rem;
   background: rgba(255, 255, 255, 0.055);
   border-color: var(--gg-border);
 }
 
-body.app-theme[data-theme="light"] .app-search-form .form-control {
+body.app-theme[data-theme="light"] .app-search-control .form-control {
   background: #f5f7fa;
   border-color: var(--gg-border);
 }
 
-.app-search-form .btn {
-  min-width: 42px;
-  min-height: 42px;
-  margin-left: 0.35rem;
+.app-search-control .app-search-submit {
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--gg-text-muted);
+  box-shadow: none;
+  transform: translateY(-50%);
+}
+
+.app-search-control .app-search-submit:hover,
+.app-search-control .app-search-submit:focus-visible {
+  border: 0;
+  background: rgba(145, 216, 215, 0.12);
+  color: var(--gg-neon-cyan);
+  box-shadow: none;
+  transform: translateY(-50%);
+}
+
+body.app-theme[data-theme="light"] .app-search-control .app-search-submit:hover,
+body.app-theme[data-theme="light"] .app-search-control .app-search-submit:focus-visible {
+  background: rgba(52, 126, 128, 0.1);
+  color: #286b6d;
 }
 
 .app-topbar .navbar-toggler {
@@ -666,10 +704,11 @@ body.app-theme[data-theme="light"] .app-footer__inner {
   .app-search-form {
     width: 100%;
     max-width: none;
+    flex: 1 1 100%;
     padding-inline: 0.15rem;
   }
 
-  .app-search-form .form-control {
+  .app-search-control .form-control {
     width: 100%;
   }
 
