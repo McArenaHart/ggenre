@@ -5,21 +5,35 @@
 {% block title %}Content List{% endblock title %}
 
 {% block extra_css %}
-<link href="{% static 'css/pages/content-list.css' %}?v=20260623contrast1" rel="stylesheet" />
+<link href="{% static 'css/pages/content-list.css' %}?v=20261228premium1" rel="stylesheet" />
 {% endblock extra_css %}
 
 {% block content %}
 <div class="container-fluid mt-0 content-list-page">
-  <div class="content-toolbar">
+  <header class="app-page-header content-discovery-header">
+    <div>
+      <p class="content-discovery-eyebrow">GGENRE COMMUNITY</p>
+      <h1>Discover</h1>
+      <p>Explore songs, performances and collaborations from the community.</p>
+    </div>
+    {% if user.role == 'artist' %}
+      <a class="btn btn-primary" href="{% url 'upload_content' %}">
+        <i class="fas fa-plus" aria-hidden="true"></i> Share a song
+      </a>
+    {% endif %}
+  </header>
+
+  <div class="content-toolbar" role="search" aria-label="Filter shared content">
     <input
       type="text"
       id="searchInput"
       class="form-control"
       placeholder="Filter by title or artist"
       value="{{ query }}"
+      aria-label="Filter by title or artist"
     />
 
-    <select id="genreFilter" class="custom-select">
+    <select id="genreFilter" class="custom-select" aria-label="Filter by genre">
       <option value="">All genres</option>
       {% for genre in available_genres %}
         <option value="{{ genre.name|lower }}" {% if selected_genre|lower == genre.name|lower %}selected{% endif %}>

@@ -4,8 +4,8 @@
   const THEME_STORAGE_KEY = "ggenre-theme";
   const THEME_DARK = "dark";
   const THEME_LIGHT = "light";
-  const THEME_COLOR_DARK = "#05060d";
-  const THEME_COLOR_LIGHT = "#f4f8ff";
+  const THEME_COLOR_DARK = "#090b12";
+  const THEME_COLOR_LIGHT = "#f3f5f9";
 
   const PWA_INSTALL_DISMISSED_KEY = "ggenre-pwa-install-dismissed-at";
   const PWA_INSTALL_DISMISS_WINDOW_MS = 1000 * 60 * 60 * 24 * 5;
@@ -163,6 +163,43 @@
         window.$(".navbar-collapse").collapse("hide");
       } else {
         navbarCollapse.classList.remove("show");
+      }
+    });
+  }
+
+  function initCurrentNavigation() {
+    const currentPath = window.location.pathname.replace(/\/{2,}/g, "/");
+    const navigationLinks = Array.from(
+      document.querySelectorAll(".app-sidebar .nav-link, #mobile-wrapper .nav-link, .app-mobile-tab")
+    );
+    const isHomePage = currentPath === "/" || currentPath === "/content/list/" || currentPath.startsWith("/content/content/");
+
+    navigationLinks.forEach(function (link) {
+      let targetPath = "";
+      try {
+        targetPath = new URL(link.getAttribute("href"), window.location.origin).pathname.replace(/\/{2,}/g, "/");
+      } catch (error) {
+        return;
+      }
+
+      const isHomeLink = targetPath === "/content/list/" || link.textContent.trim().toLowerCase().startsWith("home");
+      const isCurrent =
+        currentPath === targetPath ||
+        (targetPath !== "/" && currentPath.startsWith(targetPath)) ||
+        (isHomePage && isHomeLink);
+
+      if (!isCurrent) {
+        return;
+      }
+
+      link.classList.add("is-current-page");
+      link.setAttribute("aria-current", "page");
+      const navItem = link.closest(".nav-item");
+      if (navItem) {
+        navItem.classList.add("active");
+      }
+      if (link.classList.contains("app-mobile-tab")) {
+        link.classList.add("is-active");
       }
     });
   }
@@ -773,6 +810,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     initThemeToggle();
     initNavbarOutsideClick();
+    initCurrentNavigation();
     initAnnouncements();
     initInstallFlow();
     initServiceWorker();

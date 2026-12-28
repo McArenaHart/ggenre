@@ -3,8 +3,11 @@
 }
 
 .profile-hero-card {
-  border: 1px solid rgba(122, 237, 238, 0.2);
-  background: linear-gradient(130deg, rgba(22, 57, 120, 0.32), rgba(117, 9, 115, 0.22));
+  border: 1px solid var(--gg-border);
+  background:
+    radial-gradient(circle at 92% 8%, rgba(145, 216, 215, 0.08), transparent 18rem),
+    linear-gradient(130deg, rgba(215, 120, 152, 0.08), var(--gg-surface) 58%);
+  box-shadow: var(--gg-shadow-card);
 }
 
 .profile-hero-body {
@@ -27,8 +30,8 @@
 }
 
 .profile-avatar {
-  border: 2px solid rgba(122, 237, 238, 0.45);
-  box-shadow: 0 0 0 1px rgba(122, 237, 238, 0.2), 0 8px 18px rgba(3, 8, 26, 0.45);
+  border: 2px solid rgba(145, 216, 215, 0.38);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
 }
 
 .profile-name {
@@ -41,7 +44,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  border: 1px solid rgba(122, 237, 238, 0.42);
+  border: 1px solid rgba(145, 216, 215, 0.28);
   border-radius: 999px;
   padding: 0.18rem 0.62rem;
   color: var(--gg-neon-cyan);
@@ -77,10 +80,10 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--gg-border);
   border-radius: 999px;
   padding: 0.3rem 0.62rem;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.035);
   font-size: 0.78rem;
   color: var(--gg-text-muted);
 }
@@ -112,7 +115,7 @@
 }
 
 .profile-contact-preview {
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 1px solid var(--gg-border);
   margin-top: 0.15rem;
   padding-top: 0.55rem;
   width: 100%;
@@ -400,8 +403,10 @@
 }
 
 body.app-theme[data-theme="light"] .profile-hero-card {
-  border-color: rgba(22, 57, 120, 0.18);
-  background: linear-gradient(130deg, rgba(22, 57, 120, 0.14), rgba(117, 9, 115, 0.1));
+  border-color: var(--gg-border);
+  background:
+    radial-gradient(circle at 92% 8%, rgba(52, 126, 128, 0.07), transparent 18rem),
+    linear-gradient(130deg, rgba(163, 69, 104, 0.045), #ffffff 58%);
 }
 
 body.app-theme[data-theme="light"] .profile-role,

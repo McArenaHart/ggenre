@@ -1,6 +1,6 @@
 .chat-page {
   color: var(--gg-text);
-  padding: 1.25rem;
+  padding: 0;
 }
 
 .chat-header {
@@ -14,24 +14,24 @@
 .chat-header h1,
 .chat-room-header h1 {
   color: var(--gg-text);
-  font-size: 1.35rem;
-  font-weight: 800;
-  letter-spacing: 0;
+  font-size: clamp(1.75rem, 2.8vw, 2.4rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
   margin: 0;
 }
 
 .chat-header p,
 .chat-room-header p {
   color: var(--gg-text-muted);
-  font-size: 0.86rem;
-  margin: 0.2rem 0 0;
+  font-size: 0.92rem;
+  margin: 0.45rem 0 0;
 }
 
 .chat-inbox-shell,
 .chat-panel {
   background: var(--gg-surface);
   border: 1px solid var(--gg-border);
-  border-radius: 8px;
+  border-radius: 16px;
   box-shadow: var(--gg-shadow-card);
   overflow: hidden;
 }
@@ -71,7 +71,7 @@
 }
 
 .chat-contact-finder {
-  background: linear-gradient(135deg, rgba(122, 237, 238, 0.07), rgba(36, 124, 255, 0.045));
+  background: var(--gg-surface-soft);
   border-bottom: 1px solid var(--gg-border);
   padding: 0.85rem 1rem;
 }

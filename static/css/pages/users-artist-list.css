@@ -29,33 +29,35 @@
 
 .artist-directory-card {
   align-items: start;
-  background: rgba(255, 255, 255, 0.045);
+  background: var(--gg-surface);
   border: 1px solid var(--gg-border);
-  border-radius: 8px;
+  border-radius: 16px;
   color: var(--gg-text);
   display: grid;
   gap: 0.8rem;
   grid-template-columns: auto minmax(0, 1fr);
   min-height: 184px;
-  padding: 0.95rem;
+  padding: 1.05rem;
   position: relative;
   text-decoration: none;
-  transition: background var(--gg-transition-fast), border-color var(--gg-transition-fast), transform var(--gg-transition-fast);
+  box-shadow: var(--gg-shadow-card);
+  transition: background var(--gg-transition-fast), border-color var(--gg-transition-fast), transform var(--gg-transition-fast), box-shadow var(--gg-transition-fast);
 }
 
 .artist-directory-card:hover,
 .artist-directory-card:focus {
-  background: rgba(122, 237, 238, 0.1);
-  border-color: rgba(122, 237, 238, 0.34);
+  background: var(--gg-surface-soft);
+  border-color: rgba(145, 216, 215, 0.28);
   color: var(--gg-text);
   text-decoration: none;
   transform: translateY(-2px);
+  box-shadow: var(--gg-shadow-soft);
 }
 
 .artist-card-avatar-wrap {
   align-items: center;
-  background: rgba(122, 237, 238, 0.08);
-  border: 1px solid rgba(122, 237, 238, 0.2);
+  background: rgba(145, 216, 215, 0.075);
+  border: 1px solid rgba(145, 216, 215, 0.18);
   border-radius: 999px;
   display: inline-flex;
   height: 84px;
@@ -122,9 +124,9 @@
 
 .artist-card-meta span {
   align-items: center;
-  background: rgba(255, 255, 255, 0.045);
-  border: 1px solid rgba(255, 255, 255, 0.075);
-  border-radius: 7px;
+  background: var(--gg-surface-soft);
+  border: 1px solid var(--gg-border);
+  border-radius: 9px;
   color: var(--gg-text);
   display: inline-flex;
   font-size: 0.76rem;
@@ -176,14 +178,14 @@
 }
 
 body.app-theme[data-theme="light"] .artist-directory-card {
-  background: #ffffff;
-  border-color: rgba(19, 41, 86, 0.13);
-  color: #111f3a;
+  background: var(--gg-surface);
+  border-color: var(--gg-border);
+  color: var(--gg-text);
 }
 
 body.app-theme[data-theme="light"] .artist-directory-card:hover,
 body.app-theme[data-theme="light"] .artist-directory-card:focus {
-  background: #f5f9ff;
+  background: var(--gg-surface-soft);
   border-color: rgba(22, 57, 120, 0.22);
 }
 

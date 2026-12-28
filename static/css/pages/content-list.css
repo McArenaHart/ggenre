@@ -1,12 +1,39 @@
 .content-list-page {
-  margin-top: -0.25rem;
+  margin-top: 0;
+}
+
+.content-discovery-header {
+  margin-bottom: 1.2rem;
+}
+
+.content-discovery-header h1 {
+  margin: 0;
+}
+
+.content-discovery-header p:not(.content-discovery-eyebrow) {
+  color: var(--gg-text-muted);
+  margin: 0.4rem 0 0;
+  max-width: 48rem;
+}
+
+.content-discovery-eyebrow {
+  color: var(--gg-neon-cyan);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  margin: 0 0 0.35rem;
 }
 
 .content-toolbar {
   display: grid;
-  grid-template-columns: 1fr 240px;
-  gap: 12px;
-  margin-bottom: 1rem;
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 240px);
+  gap: 0.7rem;
+  margin-bottom: 1.15rem;
+  padding: 0.7rem;
+  border: 1px solid var(--gg-border);
+  border-radius: 15px;
+  background: var(--gg-surface);
+  box-shadow: var(--gg-shadow-card);
 }
 
 .content-toolbar .form-control,
@@ -15,10 +42,10 @@
 }
 
 .content-card {
-  border-radius: 14px;
+  border-radius: 16px;
   overflow: hidden;
-  transition: transform 0.22s ease, box-shadow 0.22s ease;
-  background: linear-gradient(180deg, rgba(17, 26, 47, 0.94), rgba(11, 18, 33, 0.94));
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  background: var(--gg-surface);
   display: flex;
   flex-direction: column;
   border: 1px solid var(--gg-border);
@@ -44,7 +71,7 @@
   position: absolute;
   top: 10px;
   right: 24px;
-  z-index: 5;
+  z-index: 12;
   margin: 0;
 }
 
@@ -83,8 +110,14 @@
 }
 
 .content-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 16px 30px rgba(8, 14, 33, 0.54);
+  transform: translateY(-2px);
+  border-color: rgba(145, 216, 215, 0.28);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.24);
+}
+
+.content-card-link:focus-visible .content-card {
+  outline: 2px solid var(--gg-neon-cyan);
+  outline-offset: 3px;
 }
 
 .content-item .content-card-media {
@@ -192,7 +225,7 @@
 }
 
 .content-item .content-card:hover .content-card-body {
-  flex: 0 0 42%;
+  flex: 1;
 }
 
 .content-item .content-card-body h5 {
@@ -279,11 +312,12 @@
 }
 
 body.app-theme[data-theme="light"] .content-card {
-  background: linear-gradient(180deg, #ffffff, #f6f9ff);
+  background: var(--gg-surface);
 }
 
 body.app-theme[data-theme="light"] .content-card:hover {
-  box-shadow: 0 14px 24px rgba(22, 57, 120, 0.2);
+  border-color: rgba(52, 126, 128, 0.3);
+  box-shadow: 0 14px 30px rgba(31, 47, 71, 0.12);
 }
 
 body.app-theme[data-theme="light"] .video-container {
@@ -319,6 +353,14 @@ body.app-theme[data-theme="light"] .content-delete-btn:focus {
 
   .content-toolbar {
     grid-template-columns: 1fr;
+  }
+
+  .content-discovery-header {
+    align-items: flex-start;
+  }
+
+  .content-discovery-header .btn {
+    width: 100%;
   }
 
   .content-delete-form {
